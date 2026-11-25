@@ -8,6 +8,7 @@ def draw_person_detections(
     frame: np.ndarray,
     detections: list[Detection],
     show_confidence: bool = True,
+    show_count: bool = True,
 ) -> np.ndarray:
     rendered = frame.copy()
 
@@ -37,14 +38,15 @@ def draw_person_detections(
             cv2.LINE_AA,
         )
 
-    cv2.putText(
-        rendered,
-        f"Personas detectadas: {len(detections)}",
-        (12, 28),
-        cv2.FONT_HERSHEY_SIMPLEX,
-        0.75,
-        (255, 255, 255),
-        2,
-        cv2.LINE_AA,
-    )
+    if show_count:
+        cv2.putText(
+            rendered,
+            f"Personas detectadas: {len(detections)}",
+            (12, 28),
+            cv2.FONT_HERSHEY_SIMPLEX,
+            0.75,
+            (255, 255, 255),
+            2,
+            cv2.LINE_AA,
+        )
     return rendered

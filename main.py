@@ -15,6 +15,7 @@ from tracking.person_tracker import PersonTracker
 from visualization.renderer import draw_person_detections
 from visualization.tracking_renderer import draw_tracks
 from visualization.counting_renderer import draw_counting_overlay
+from coco_export import export_coco
 
 
 def parse_args() -> argparse.Namespace:
@@ -99,7 +100,15 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--output",
         type=Path,
-        help="Ruta opcional para guardar una imagen procesada.",
+        help="Ruta de imagen o directorio donde guardar las imagenes procesadas.",
+    )
+    parser.add_argument(
+        "--coco",
+        "--coco-output",
+        "--coco-json",
+        dest="coco_output",
+        type=Path,
+        help="Ruta del archivo JSON COCO que se exportara.",
     )
     parser.add_argument(
         "--database",
@@ -131,6 +140,9 @@ def process_image(
     detector: PersonDetector,
     image_path: str,
     output_path: Path | None,
+    show_window: bool = True,
+    show_count: bool = False,
+    coco_output: Path | None = None,
 ) -> bool:
     frame = cv2.imread(image_path)
     if frame is None:
@@ -138,17 +150,87 @@ def process_image(
         return False
 
     detections = detector.detect(frame)
-    rendered = draw_person_detections(frame, detections)
+    rendered = draw_person_detections(
+        frame,
+        detections,
+        show_count=show_count,
+    )
 
     if output_path is not None:
         output_path.parent.mkdir(parents=True, exist_ok=True)
-        cv2.imwrite(str(output_path), rendered)
+        if not cv2.imwrite(str(output_path), rendered):
+            print(f"No se pudo guardar la imagen: {output_path}", file=sys.stderr)
+            return False
         print(f"Imagen procesada guardada en: {output_path}")
 
-    cv2.imshow("Deteccion de personas - imagen", rendered)
-    cv2.waitKey(0)
-    cv2.destroyAllWindows()
+    if coco_output is not None:
+        height, width = frame.shape[:2]
+        annotation_count = export_coco(
+            coco_output,
+            [(Path(image_path), width, height, detections)],
+        )
+        print(
+            f"Anotaciones COCO guardadas en: {coco_output} "
+            f"({annotation_count} objetos)"
+        )
+
+    if show_window:
+        cv2.imshow("Deteccion de personas - imagen", rendered)
+        cv2.waitKey(0)
+        cv2.destroyAllWindows()
     return True
+
+
+def process_image_batch(
+    detector: PersonDetector,
+    source_dir: Path,
+    output_dir: Path,
+    coco_output: Path | None = None,
+) -> bool:
+    image_extensions = {".jpg", ".jpeg", ".png", ".bmp", ".webp"}
+    image_paths = sorted(
+        path
+        for path in source_dir.iterdir()
+        if path.is_file() and path.suffix.lower() in image_extensions
+    )
+    if not image_paths:
+        print(f"No se encontraron imagenes en: {source_dir}", file=sys.stderr)
+        return False
+
+    output_dir.mkdir(parents=True, exist_ok=True)
+    coco_entries = []
+    processed = 0
+
+    for image_path in image_paths:
+        frame = cv2.imread(str(image_path))
+        if frame is None:
+            print(f"No se pudo leer la imagen: {image_path}", file=sys.stderr)
+            continue
+
+        detections = detector.detect(frame)
+        rendered = draw_person_detections(
+            frame,
+            detections,
+            show_count=False,
+        )
+        output_path = output_dir / image_path.name
+        if not cv2.imwrite(str(output_path), rendered):
+            print(f"No se pudo guardar la imagen: {output_path}", file=sys.stderr)
+            continue
+
+        height, width = frame.shape[:2]
+        coco_entries.append((image_path, width, height, detections))
+        processed += 1
+        print(f"Imagen procesada guardada en: {output_path}")
+
+    if coco_output is not None:
+        annotation_count = export_coco(coco_output, coco_entries)
+        print(
+            f"Anotaciones COCO guardadas en: {coco_output} "
+            f"({annotation_count} objetos)"
+        )
+
+    return processed > 0
 
 
 def process_video(
@@ -297,8 +379,31 @@ def main() -> int:
         return 3
 
     source_suffix = Path(source).suffix.lower() if isinstance(source, str) else ""
+    if isinstance(source, str) and Path(source).is_dir():
+        source_dir = Path(source)
+        output_dir = args.output or Path("results") / source_dir.name
+        return (
+            0
+            if process_image_batch(
+                detector,
+                source_dir,
+                output_dir,
+                args.coco_output,
+            )
+            else 4
+        )
+
     if source_suffix in {".jpg", ".jpeg", ".png", ".bmp", ".webp"}:
-        return 0 if process_image(detector, str(source), args.output) else 4
+        return (
+            0
+            if process_image(
+                detector,
+                str(source),
+                args.output,
+                coco_output=args.coco_output,
+            )
+            else 4
+        )
 
     active_tracker: PersonTracker | None = None
     if args.track:
