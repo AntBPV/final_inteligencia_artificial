@@ -7,6 +7,28 @@ Este repositorio esta preparado para desarrollar el proyecto por fases. La fase 
 corresponde a la deteccion base de personas mediante una CNN y la fase 2 integra
 seguimiento temporal.
 
+## Procesamiento de imagenes
+
+Una sola imagen se puede procesar y guardar sin texto de conteo:
+
+```bash
+python main.py --source resources\count-people.jpg --output results\result.jpg
+```
+
+Para procesar todas las imagenes soportadas de una carpeta:
+
+```bash
+python main.py --source resources --output results\imagenes
+```
+
+Las detecciones tambien pueden exportarse en formato COCO para una imagen o para
+una carpeta completa:
+
+```bash
+python main.py --source resources\count-people.jpg --output results\result.jpg --coco results\coco.json
+python main.py --source resources --output results\imagenes --coco results\coco.json
+```
+
 ## Estado actual
 
 - Entorno virtual preparado en `.env`.

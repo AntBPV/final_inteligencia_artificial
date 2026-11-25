@@ -1,0 +1,198 @@
+{
+  "images": [
+    {
+      "id": 1,
+      "file_name": "count-people.jpg",
+      "width": 860,
+      "height": 573
+    }
+  ],
+  "annotations": [
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        742,
+        371,
+        59,
+        148
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        120,
+        323,
+        70,
+        134
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        220,
+        363,
+        54,
+        135
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        519,
+        262,
+        46,
+        139
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        673,
+        183,
+        49,
+        107
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        215,
+        199,
+        38,
+        101
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        332,
+        94,
+        36,
+        102
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        485,
+        147,
+        53,
+        107
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        272,
+        168,
+        35,
+        110
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        438,
+        384,
+        55,
+        138
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        383,
+        121,
+        28,
+        93
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        438,
+        103,
+        31,
+        97
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        650,
+        96,
+        40,
+        107
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        53,
+        22,
+        33,
+        73
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        197,
+        15,
+        38,
+        84
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        750,
+        82,
+        34,
+        94
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        615,
+        104,
+        26,
+        97
+      ]
+    },
+    {
+      "image_id": 1,
+      "category_id": 1,
+      "bbox": [
+        453,
+        340,
+        47,
+        96
+      ]
+    }
+  ],
+  "categories": [
+    {
+      "id": 1,
+      "name": "person"
+    }
+  ]
+}
